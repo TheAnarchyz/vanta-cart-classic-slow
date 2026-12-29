@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.jar'
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          JAR=$(ls *.jar | head -n1)
+          TAG="cart-slow"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$JAR" --title "Vanta Cart Classic (slower auto cart)" --notes "PvPCart auto sequence slowed down so it looks less like a macro."
+          else
+            gh release upload "$TAG" "$JAR" --clobber
+          fi
